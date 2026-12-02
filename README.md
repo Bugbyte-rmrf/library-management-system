@@ -33,7 +33,7 @@ The main objectives are to:
 | NestJS | Backend application framework |
 | PostgreSQL | Relational database |
 | Neon | Hosted PostgreSQL database provider |
-| Prisma ORM 6.19.0 | Database ORM and schema management |
+| Prisma ORM 7.10.1 | Database ORM and schema management |
 | Prisma Client | Database query interface |
 | npm | Package manager |
 | Prisma Studio | Visual database inspection tool |
@@ -114,7 +114,7 @@ The actual `.env` file is excluded from version control through `.gitignore`.
 
 ## 6. Prisma Configuration
 
-Prisma ORM was integrated into the NestJS application using Prisma 6.19.0.
+Prisma ORM 7.10.1 is used by the NestJS application. In Prisma 7, the database connection URL is configured in `api/prisma.config.ts` rather than in the schema file.
 
 The Prisma schema is located at:
 
@@ -122,24 +122,28 @@ The Prisma schema is located at:
 api/prisma/schema.prisma
 ```
 
-The datasource is configured to use PostgreSQL:
-
-```prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-```
-
-The Prisma Client generator is configured as follows:
+The schema declares PostgreSQL as its datasource and generates the client into the API source tree:
 
 ```prisma
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
 }
 ```
 
-Prisma Client provides the application with a type-safe interface for interacting with the database.
+The connection string is read from `DATABASE_URL` in `api/prisma.config.ts`:
+
+```typescript
+datasource: {
+  url: env("DATABASE_URL"),
+},
+```
+
+Prisma Client provides the application with a type-safe interface for interacting with the database. Keeping the URL in Prisma 7's config and the generated output path aligned with the API imports is required for this project's current setup.
 
 ## 7. Database Schema and Models
 
@@ -309,13 +313,13 @@ The foreign key ensures that each book references an existing genre.
 
 The database can therefore prevent a book from referencing a nonexistent genre.
 
-**4. Making queries and filtering easier**
+**4. Supporting efficient queries and filtering**
 
-Books can be retrieved and filtered by genre through their relationship.
+Books can be retrieved and filtered by genre through their foreign-key relationship. Unique constraints on identifiers such as email, ISBN and genre slug are backed by database indexes, supporting efficient lookups while preserving the relationships needed for joins and filters.
 
-For example, the application can retrieve all books belonging to the Science genre without duplicating genre information.
+For example, the application can retrieve all books belonging to the Science genre without duplicating genre information. This keeps filtering consistent and lets PostgreSQL use indexes for selective lookups.
 
-**Conclusion:** Separating Genre and Book creates a normalized relational structure that is easier to maintain, extend and query.
+**Conclusion:** Separating Genre and Book creates a normalized relational structure that reduces duplication, enforces data consistency through foreign keys, and supports efficient indexed lookups and relational queries.
 
 ## 10. Database Migration
 

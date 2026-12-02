@@ -74,11 +74,11 @@ export default function BookGrid({ genreId, search, sort }) {
       </div>
       {totalPages > 1 && (
         <nav className="pagination" aria-label="Book pages">
-          <button type="button" onClick={() => setPage((current) => current - 1)} disabled={page === 1}>
+          <button type="button" aria-label="Go to previous page" onClick={() => setPage((current) => current - 1)} disabled={page === 1}>
             Previous
           </button>
-          <span>Page {page} of {totalPages}</span>
-          <button type="button" onClick={() => setPage((current) => current + 1)} disabled={page === totalPages}>
+          <span aria-live="polite" aria-label={`Page ${page} of ${totalPages}`}>Page {page} of {totalPages}</span>
+          <button type="button" aria-label="Go to next page" onClick={() => setPage((current) => current + 1)} disabled={page === totalPages}>
             Next
           </button>
         </nav>

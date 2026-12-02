@@ -7,9 +7,9 @@ export default function BookCard({ book }) {
 
   return (
     <article className="book-card">
-      <div className="book-cover" aria-hidden="true">
+      <div className="book-cover" aria-hidden={book.coverImage ? undefined : true}>
         {book.coverImage ? (
-          <img src={book.coverImage} alt="" />
+          <img src={book.coverImage} alt={book.title} />
         ) : (
           <span>{book.title.charAt(0)}</span>
         )}

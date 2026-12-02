@@ -52,8 +52,8 @@ export default function BookDetail() {
       <Link className="back-link" to="/">← Back to catalog</Link>
 
       <article className="book-detail">
-        <div className="detail-cover" aria-hidden="true">
-          {book.coverImage ? <img src={book.coverImage} alt="" /> : <span>{book.title.charAt(0)}</span>}
+        <div className="detail-cover" aria-hidden={book.coverImage ? undefined : true}>
+          {book.coverImage ? <img src={book.coverImage} alt={book.title} /> : <span>{book.title.charAt(0)}</span>}
         </div>
 
         <div className="detail-content">

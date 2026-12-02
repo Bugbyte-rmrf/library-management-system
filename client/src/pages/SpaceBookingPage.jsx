@@ -1,11 +1,14 @@
+import axios from 'axios';
 import { useState } from 'react';
 
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 const spaces = ['Study Room A', 'Study Room B', 'Quiet Study Pod'];
 
 export default function SpaceBookingPage() {
   const [form, setForm] = useState({ space: '', date: '', startTime: '', endTime: '' });
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   function updateField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -21,7 +24,19 @@ export default function SpaceBookingPage() {
       return;
     }
 
-    setMessage('Your booking details are ready. Online booking will be available soon.');
+    setSubmitting(true);
+    try {
+      const response = await axios.post(`${API_URL}/bookings`, form, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },
+      });
+      const serverMessage = response.data?.message ?? response.data;
+      setMessage(typeof serverMessage === 'string' ? serverMessage : JSON.stringify(serverMessage));
+    } catch (requestError) {
+      const serverError = requestError.response?.data?.message;
+      setError(Array.isArray(serverError) ? serverError.join(', ') : serverError || 'Could not submit the booking. Check your connection and try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -52,7 +67,9 @@ export default function SpaceBookingPage() {
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
         {message && <p className="form-success" role="status">{message}</p>}
-        <button className="primary-button" type="submit">Review booking</button>
+        <button className="primary-button" type="submit" disabled={submitting}>
+          {submitting ? 'Submitting…' : 'Request booking'}
+        </button>
       </form>
     </main>
   );
