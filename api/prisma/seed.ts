@@ -48,6 +48,21 @@ async function main() {
     ),
   );
 
+  const spaces = [
+    { name: 'Study Room A', capacity: 4 },
+    { name: 'Study Room B', capacity: 6 },
+    { name: 'Quiet Study Pod', capacity: 1 },
+  ];
+  await Promise.all(
+    spaces.map((space) =>
+      prisma.space.upsert({
+        where: { name: space.name },
+        update: { capacity: space.capacity },
+        create: space,
+      }),
+    ),
+  );
+
   // 2. Create a map of genre names to database IDs
   const genreMap = Object.fromEntries(
     genres.map((genre) => [genre.slug, genre.id]),

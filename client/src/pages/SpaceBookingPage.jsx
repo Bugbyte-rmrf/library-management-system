@@ -1,14 +1,32 @@
 import axios from 'axios';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
-const spaces = ['Study Room A', 'Study Room B', 'Quiet Study Pod'];
 
 export default function SpaceBookingPage() {
-  const [form, setForm] = useState({ space: '', date: '', startTime: '', endTime: '' });
+  const [spaces, setSpaces] = useState([]);
+  const [form, setForm] = useState({ spaceId: '', date: '', startTime: '', endTime: '' });
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+    axios.get(`${API_URL}/bookings/spaces`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },
+    }).then(({ data }) => {
+      if (!ignore) setSpaces(data);
+    }).catch((requestError) => {
+      if (!ignore) {
+        const serverError = requestError.response?.data?.message;
+        setError(Array.isArray(serverError) ? serverError.join(', ') : serverError || 'Could not load available spaces.');
+      }
+    });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   function updateField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -46,9 +64,9 @@ export default function SpaceBookingPage() {
         <h1>Book a space</h1>
         <label className="form-field">
           <span>Space</span>
-          <select name="space" value={form.space} onChange={updateField} required>
+          <select name="spaceId" value={form.spaceId} onChange={updateField} required>
             <option value="">Choose a space</option>
-            {spaces.map((space) => <option key={space} value={space}>{space}</option>)}
+            {spaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
           </select>
         </label>
         <label className="form-field">
